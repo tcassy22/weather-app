@@ -2,11 +2,10 @@
 function CityID(city) {
     const success = (position) => {
 
-        const apiKey = "ad2134a2e908f23af1217bbc87be3141"
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
-        // Construct the API URL using the latitude/longitude variables and the API key
-        const api = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+        // Construct the API URL using the latitude/longitude variables
+        const api = `/api/weather?lat=${lat}&lon=${lon}`;
         fetch(api).then(response => response.json()).then(data => {
 
             city.value = data.id;

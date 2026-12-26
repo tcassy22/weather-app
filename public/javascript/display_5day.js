@@ -2,9 +2,8 @@
 function requestData() {
     let location_info = document.getElementById("location");
     let city = document.getElementById("search_query").value;
-    apiKey = "ad2134a2e908f23af1217bbc87be3141"
-    // Create the API URL using the provided city name API key, and units
-    let api = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+    // Create the API URL using the provided city name
+    let api = `/api/forecast?q=${encodeURIComponent(city)}`;
     fetch(api).then(response => response.json()).then(result => {
     
         location_info.innerText = result.city.name;

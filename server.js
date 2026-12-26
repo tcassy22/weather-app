@@ -2,7 +2,19 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 
-const apiKey = "ad2134a2e908f23af1217bbc87be3141";
+//Load settings from the .env file if there is one
+try {
+    process.loadEnvFile();
+} catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+}
+
+//The OpenWeatherMap API key is kept in .env so that it is never committed or sent to the browser
+const apiKey = process.env.OPENWEATHER_API_KEY;
+if (!apiKey) {
+    console.error("OPENWEATHER_API_KEY is not set. Copy .env.example to .env and add your key.");
+    process.exit(1);
+}
 
 //Create express app and configure it with body-parser
 const app = express();
@@ -18,7 +30,31 @@ app.post('/data', weatherInfo);
 
 app.post('/users', RegisterLogin);//Adds a new user
 
+//Weather requests from the browser, forwarded to OpenWeatherMap with the API key added
+app.get('/api/weather', forwardTo('weather', ['q', 'lat', 'lon']));
+app.get('/api/forecast', forwardTo('forecast', ['q']));
+app.get('/api/nearby', forwardTo('find', ['lat', 'lon'], { cnt: '3' }));
+
 console.log("Server is running on port 8080...");
+
+// Returns a handler that passes only the allowed query parameters to an OpenWeatherMap endpoint
+function forwardTo(endpoint, allowed, extra = {}) {
+    return async (request, res) => {
+        const params = new URLSearchParams({ ...extra, units: 'metric', appid: apiKey });
+        for (const name of allowed) {
+            if (typeof request.query[name] === 'string') {
+                params.set(name, request.query[name]);
+            }
+        }
+        try {
+            const reply = await fetch(`https://api.openweathermap.org/data/2.5/${endpoint}?${params}`);
+            res.status(reply.status).json(await reply.json());
+        } catch (err) {
+            console.log("Error contacting OpenWeatherMap: " + err.message);
+            res.status(502).json({ message: "Weather service unavailable" });
+        }
+    };
+}
 
 // Handles POST requests to our web service (for weather details)
 function weatherInfo(request, res) {

@@ -2,7 +2,6 @@
 window.addEventListener("load", displayRecommendations);
 //function to display nearby cities  based on user location
 function displayRecommendations() {
-    const apiKey = "ad2134a2e908f23af1217bbc87be3141";
 
     if (sessionStorage.getItem("Logged") != null) {
         //retrieve user details from session storage
@@ -13,8 +12,8 @@ function displayRecommendations() {
         // Initialize an empty string to hold the generated HTML
         let htmlStr = "";
 
-        // Create the API URL using the provided latitude, longitude, API key, and units
-        const api = `https://api.openweathermap.org/data/2.5/find?lat=${lat}&lon=${lon}&cnt=3&appid=${apiKey}&units=metric`;
+        // Create the API URL using the provided latitude and longitude
+        const api = `/api/nearby?lat=${lat}&lon=${lon}`;
         fetch(api).then(response => response.json()).then(data => {
             // Loop through the first two items in the list of weather data
             for (i = 1; i < 3; i++) {

@@ -12,7 +12,6 @@ function CheckDay(day,current_day) {
 
 //function use to display weather details about a location 
 function DisplayLocation() {
-    const apiKey = "ad2134a2e908f23af1217bbc87be3141";
     let location_info = document.getElementById("location");
     let temp = document.querySelector(".temp-index");
     let humidity = document.querySelector(".humidity-index");
@@ -21,7 +20,7 @@ function DisplayLocation() {
 
     //check if session is empty and display default weather details of Port louis when page first loads
     if (sessionStorage.getItem("Logged") == null) {
-        const api1 = `https://api.openweathermap.org/data/2.5/weather?q=port-louis&appid=${apiKey}&units=metric`;
+        const api1 = `/api/weather?q=port-louis`;
         fetch(api1).then(response => response.json()).then(data => {
             temp.innerText = Math.round(data.main.temp) + "°C";
             humidity.innerText = data.main.humidity + "%";
@@ -31,7 +30,7 @@ function DisplayLocation() {
 
         })
 
-        const api2 = `https://api.openweathermap.org/data/2.5/forecast?q=port-louis&appid=${apiKey}&units=metric`;
+        const api2 = `/api/forecast?q=port-louis`;
         fetch(api2).then(response => response.json()).then(result => {
 
             //Getting Weather Icons
@@ -62,7 +61,7 @@ function DisplayLocation() {
         wind.innerText = user_data[0].wind_speed + "km/h";
 
         
-        const api2 = `https://api.openweathermap.org/data/2.5/forecast?q=${user_data[0].city_name}&appid=${apiKey}&units=metric`;
+        const api2 = `/api/forecast?q=${encodeURIComponent(user_data[0].city_name)}`;
         fetch(api2).then(response => response.json()).then(result => {
 
             //Getting Weather Icons
